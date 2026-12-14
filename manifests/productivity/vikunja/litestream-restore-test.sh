@@ -107,6 +107,20 @@ docker run --rm --user 1000:1000 --network none -e HOME=/tmp \
     -c 'litestream restore -config /restore/litestream.yml -o /restored/vikunja.db /db/vikunja.db'
 expect "$(names "$base/restored")" "$(printf 'alpha\nbeta\ngamma')" "replica restore"
 
+docker run --rm --user 1000:1000 --network none -e HOME=/tmp \
+    -v "$base/db:/db" \
+    --entrypoint /bin/sh "$image" \
+    -c 'sqlite3 /db/vikunja.db "INSERT INTO t(name) VALUES ('"'"'local-tail'"'"');"'
+run_init
+expect "$(names "$base/db")" "$(printf 'alpha\nbeta\ngamma\nlocal-tail')" "kept existing database"
+
+docker run --rm --user 1000:1000 --network none -e HOME=/tmp \
+    -v "$base/db:/db" \
+    --entrypoint /bin/sh "$image" \
+    -c 'printf garbage > /db/vikunja.db; rm -f /db/vikunja.db-wal /db/vikunja.db-shm'
+run_init
+expect "$(names "$base/db")" "$(printf 'alpha\nbeta\ngamma')" "corrupt database restored"
+
 rm -f "$base/db/vikunja.db" "$base/db/vikunja.db-wal" "$base/db/vikunja.db-shm"
 docker run --rm --user 1000:1000 --network none -e HOME=/tmp \
     -v "$base/seed:/seed" \

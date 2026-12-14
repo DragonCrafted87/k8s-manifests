@@ -168,6 +168,20 @@ library_rows=$(printf 'alpha\nbeta\nlink\ngamma')
 expect "$(names "$base/restored:/restored" /restored/jellyfin.db)" "$replicated" "jellyfin replica"
 expect "$(names "$base/restored:/restored" /restored/library.db)" "$library_rows" "library replica"
 
+write_db "$base/db:/db" /db/jellyfin.db "INSERT INTO t(name) VALUES ('local-tail');" >/dev/null
+write_db "$base/db:/db" /db/library.db "INSERT INTO t(name) VALUES ('local-tail');" >/dev/null
+run_init
+expect "$(names "$base/db:/db" /db/jellyfin.db)" "$(printf 'alpha\nbeta\ngamma\nlocal-tail')" "kept jellyfin database"
+expect "$(names "$base/db:/db" /db/library.db)" "$(printf 'alpha\nbeta\nlink\ngamma\nlocal-tail')" "kept library database"
+
+docker run --rm --user 0:0 --network none -e HOME=/tmp \
+    -v "$base/db:/db" \
+    --entrypoint /bin/sh "$image" \
+    -c 'printf garbage > /db/jellyfin.db; printf garbage > /db/library.db; rm -f /db/jellyfin.db-wal /db/jellyfin.db-shm /db/library.db-wal /db/library.db-shm'
+run_init
+expect "$(names "$base/db:/db" /db/jellyfin.db)" "$replicated" "corrupt jellyfin restored"
+expect "$(names "$base/db:/db" /db/library.db)" "$library_rows" "corrupt library restored"
+
 rm -f "$base/db/jellyfin.db" "$base/db/jellyfin.db-wal" "$base/db/jellyfin.db-shm"
 rm -f "$base/db/library.db" "$base/db/library.db-wal" "$base/db/library.db-shm"
 write_db "$base/data:/data" /data/jellyfin.db.nfs-seed \

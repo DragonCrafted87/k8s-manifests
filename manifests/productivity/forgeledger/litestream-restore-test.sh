@@ -118,6 +118,20 @@ docker run --rm --user 65534:65534 --network none -e HOME=/tmp \
     -c 'litestream restore -config /restore/litestream.yml -o /restored/forgeledger.sqlite /data/forgeledger.sqlite'
 expect "$(names "$base/restored")" "$(printf 'alpha\nbeta\ngamma')" "replica restore"
 
+docker run --rm --user 65534:65534 --network none -e HOME=/tmp \
+    -v "$base/db:/db" \
+    --entrypoint /bin/sh "$image" \
+    -c 'sqlite3 /db/forgeledger.sqlite "INSERT INTO t(name) VALUES ('"'"'local-tail'"'"');"'
+run_init
+expect "$(names "$base/db")" "$(printf 'alpha\nbeta\ngamma\nlocal-tail')" "kept existing database"
+
+docker run --rm --user 65534:65534 --network none -e HOME=/tmp \
+    -v "$base/db:/db" \
+    --entrypoint /bin/sh "$image" \
+    -c 'printf garbage > /db/forgeledger.sqlite; rm -f /db/forgeledger.sqlite-wal /db/forgeledger.sqlite-shm'
+run_init
+expect "$(names "$base/db")" "$(printf 'alpha\nbeta\ngamma')" "corrupt database restored"
+
 rm -f "$base/db/forgeledger.sqlite" "$base/db/forgeledger.sqlite-wal" "$base/db/forgeledger.sqlite-shm"
 mode=$(write_normal "$base/seed:/seed" /seed/forgeledger.sqlite \
     "DELETE FROM t; INSERT INTO t(name) VALUES ('stale');")
