@@ -120,6 +120,15 @@ docker run --rm --user 1000:1000 --network none -e HOME=/tmp \
 sleep 2
 docker rm -f "$cname" >/dev/null
 
+docker run --rm --user 1000:1000 --network none -e HOME=/tmp \
+    -v "$base/db:/db" \
+    --entrypoint /bin/sh "$image" \
+    -c 'sqlite3 /db/sqlite_exact.sqlite3 "INSERT INTO t(name) VALUES ('"'"'palace-local'"'"');"
+        sqlite3 /db/knowledge_graph.sqlite3 "INSERT INTO t(name) VALUES ('"'"'kg-local'"'"');"'
+run_init
+expect "$(query "$base/db" sqlite_exact.sqlite3)" "$(printf 'palace-alpha\npalace-gamma\npalace-local')" "kept palace database"
+expect "$(query "$base/db" knowledge_graph.sqlite3)" "$(printf 'kg-alpha\nkg-gamma\nkg-local')" "kept knowledge graph"
+
 docker run --rm --user 0 -v "$base:/base" --entrypoint /bin/sh "$image" \
     -c 'rm -rf /base/db; mkdir -p /base/db; chmod 777 /base/db'
 run_init

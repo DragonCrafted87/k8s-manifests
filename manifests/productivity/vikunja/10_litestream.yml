@@ -23,6 +23,33 @@ data:
     config=/restore/litestream.yml
     seed=/seed/vikunja.db
     replica=/replica
+
+    # A node reboot keeps the pod, so the emptyDir database is still
+    # here. litestream restore refuses that file. Keep it when it
+    # still checks out. It is newer than the replica when the last
+    # frames were not shipped.
+    db_ok() {
+        local target result
+        target=$1
+        if [ ! -s "$target" ]; then
+            return 1
+        fi
+        result=$(sqlite3 "$target" "PRAGMA quick_check;" 2>/dev/null) || return 1
+        [ "$result" = ok ]
+    }
+
+    discard_db() {
+        local target
+        target=$1
+        rm -f "$target" "${target}-wal" "${target}-shm"
+        rm -rf "$(dirname "$target")/.$(basename "$target")-litestream"
+    }
+
+    if db_ok "$db"; then
+        echo "keeping existing ${db}"
+        exit 0
+    fi
+    discard_db "$db"
     litestream restore \
         -config "$config" \
         -if-replica-exists \

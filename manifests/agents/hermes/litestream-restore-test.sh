@@ -123,6 +123,20 @@ docker run --rm --user 10000:10000 --network none -e HOME=/tmp \
     -c 'litestream restore -config /restore/litestream.yml -o /restored/state.db /db/state.db'
 expect "$(names "$base/restored")" "$(printf 'alpha\nbeta\ngamma')" "replica restore"
 
+docker run --rm --user 10000:10000 --network none -e HOME=/tmp \
+    -v "$base/db:/db" \
+    --entrypoint /bin/sh "$image" \
+    -c 'sqlite3 /db/state.db "INSERT INTO t(name) VALUES ('"'"'local-tail'"'"');"'
+run_init
+expect "$(names "$base/db")" "$(printf 'alpha\nbeta\ngamma\nlocal-tail')" "kept existing database"
+
+docker run --rm --user 10000:10000 --network none -e HOME=/tmp \
+    -v "$base/db:/db" \
+    --entrypoint /bin/sh "$image" \
+    -c 'printf garbage > /db/state.db; rm -f /db/state.db-wal /db/state.db-shm'
+run_init
+expect "$(names "$base/db")" "$(printf 'alpha\nbeta\ngamma')" "corrupt database restored"
+
 docker run --rm --user 0 -v "$base:/base" --entrypoint /bin/sh "$image" \
     -c 'rm -rf /base/db; mkdir -p /base/db; chmod 777 /base/db'
 docker run --rm --user 10000:10000 --network none -e HOME=/tmp \
