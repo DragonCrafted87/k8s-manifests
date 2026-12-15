@@ -124,7 +124,7 @@ spec:
           allowPrivilegeEscalation: false
           capabilities:
             drop: [ALL]
-            add: [SETUID, SETGID, CHOWN, DAC_OVERRIDE, FOWNER]
+            add: [SETUID, SETGID, CHOWN, DAC_OVERRIDE, FOWNER, SYS_CHROOT]
         resources:
           requests:
             cpu: 10m
