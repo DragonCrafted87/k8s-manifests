@@ -1,0 +1,30 @@
+# sshd config for the sidecar. The host key and the service token
+# stay in Secrets, not in this file.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  namespace: forgeledger
+  name: fl-git-sshd
+data:
+  prepare.sh: |
+    #!/bin/sh
+    set -eu
+    printf 'FL_URL=%s\nFL_SERVICE_TOKEN_GIT=%s\n' "$FL_URL" "$FL_SERVICE_TOKEN_GIT" > /etc/fl-git/env
+    chown 0:1000 /etc/fl-git/env
+    chmod 0440 /etc/fl-git/env
+    touch /repos/.keep
+    chown 1000:1000 /repos/.keep
+    cp /etc/ssh/keys-src/ssh_host_ed25519_key /etc/ssh/keys/ssh_host_ed25519_key
+    chown 0:0 /etc/ssh/keys/ssh_host_ed25519_key
+    chmod 0600 /etc/ssh/keys/ssh_host_ed25519_key
+  sshd_config: |
+    Port 2222
+    HostKey /etc/ssh/keys/ssh_host_ed25519_key
+    PasswordAuthentication no
+    KbdInteractiveAuthentication no
+    PermitRootLogin no
+    AllowUsers git
+    AuthorizedKeysCommand /usr/local/bin/fl-git authorized-keys %f
+    AuthorizedKeysCommandUser git
+    PidFile /tmp/sshd.pid
+    Subsystem sftp /usr/lib/ssh/sftp-server

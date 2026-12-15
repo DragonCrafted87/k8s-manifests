@@ -148,10 +148,19 @@ data:
       }
       @lan remote_ip 192.168.0.0/16 10.42.0.0/16
       handle @lan {
-        reverse_proxy http://forgeledger.productivity.svc.cluster.local:8080 {
-          header_up Host {host}
-          header_up X-Forwarded-Proto https
-          header_up X-Real-IP {remote_host}
+        handle /git/* {
+          reverse_proxy http://fl-git.forgeledger.svc.cluster.local:8090 {
+            header_up Host {host}
+            header_up X-Forwarded-Proto https
+            header_up X-Real-IP {remote_host}
+          }
+        }
+        handle {
+          reverse_proxy http://forgeledger.forgeledger.svc.cluster.local:8080 {
+            header_up Host {host}
+            header_up X-Forwarded-Proto https
+            header_up X-Real-IP {remote_host}
+          }
         }
       }
       handle {
