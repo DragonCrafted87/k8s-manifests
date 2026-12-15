@@ -1,6 +1,5 @@
-# Git over HTTP and SSH for hosted repositories. HTTP is what
-# forgeledger calls, and what Caddy sends /git/ to. SSH is cluster
-# internal on 2222 until a host port is chosen.
+# Git over HTTP stays inside the cluster. Caddy sends /git/ here.
+# SSH for people is the separate LoadBalancer fl-git-ssh.
 apiVersion: v1
 kind: Service
 metadata:
