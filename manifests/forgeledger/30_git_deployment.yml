@@ -1,7 +1,6 @@
-# Repositories stay on roost-drake's disk. The research rule is that
-# hosted Git storage is not NFS. The backup CronJob reads this same
-# host path. UID 1000 is the image's git user, for both HTTP and the
-# SSH command.
+# Repositories are on hoard-drake NFS, the same storage backend as
+# the rest of Forgeledger. The pod is not pinned to a node. UID 1000
+# is the image's git user, for both HTTP and the SSH command.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -24,7 +23,7 @@ spec:
       automountServiceAccountToken: false
       enableServiceLinks: false
       nodeSelector:
-        kubernetes.io/hostname: roost-drake
+        kubernetes.io/arch: amd64
       securityContext:
         fsGroup: 1000
         seccompProfile:
@@ -149,9 +148,9 @@ spec:
           mountPath: /tmp
       volumes:
       - name: repos
-        hostPath:
-          path: /srv/local/forgeledger-git
-          type: DirectoryOrCreate
+        nfs:
+          server: hoard-drake.stealthdragonland.net
+          path: /srv/data/forgeledger/git
       - name: env
         emptyDir: {}
       - name: tmp

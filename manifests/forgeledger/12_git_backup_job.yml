@@ -1,5 +1,5 @@
-# Tar of the git host path. The live repositories are not on NFS.
-# This job has to run on roost-drake, where the host path is.
+# Tar of the git repositories on hoard-drake NFS. The job is not
+# pinned to a node.
 apiVersion: batch/v1
 kind: CronJob
 metadata:
@@ -21,7 +21,7 @@ spec:
         spec:
           restartPolicy: OnFailure
           nodeSelector:
-            kubernetes.io/hostname: roost-drake
+            kubernetes.io/arch: amd64
           containers:
           - name: forgeledger-git-backup
             # ghcr.io/dragoncrafted87/alpine-backup-cron:2.2.0
@@ -46,9 +46,9 @@ spec:
               subPath: forgeledger-git
           volumes:
           - name: source
-            hostPath:
-              path: /srv/local/forgeledger-git
-              type: Directory
+            nfs:
+              server: hoard-drake.stealthdragonland.net
+              path: /srv/data/forgeledger/git
           - name: backup
             persistentVolumeClaim:
               claimName: calligraphy-backups
