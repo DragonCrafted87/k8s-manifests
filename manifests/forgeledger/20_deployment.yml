@@ -16,7 +16,7 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  namespace: productivity
+  namespace: forgeledger
   name: forgeledger
   labels:
     app: forgeledger
@@ -67,11 +67,14 @@ spec:
       containers:
       - name: forgeledger
         # yamllint disable-line rule:line-length
-        image: pulp.stealthdragonland.net/forgeledger@sha256:c1c3efef056b70a8fedab76ec52cf4be05bbd75c3e3e81fd51b37e1c999d7536
+        image: pulp.stealthdragonland.net/forgeledger@sha256:e3768157523631e61db0986b5727ccbda315d36e7ff5133b3b72ae327286c400
         imagePullPolicy: IfNotPresent
         ports:
         - name: http
           containerPort: 8080
+          protocol: TCP
+        - name: internal
+          containerPort: 8081
           protocol: TCP
         env:
         - name: FL_BASE_URL
@@ -89,6 +92,15 @@ spec:
             secretKeyRef:
               name: forgeledger-oidc
               key: client-secret
+        - name: FL_INTERNAL_LISTEN
+          value: 0.0.0.0:8081
+        - name: FL_GIT_SERVICE_URL
+          value: http://fl-git.forgeledger.svc.cluster.local:8090
+        - name: FL_SERVICE_TOKEN_GIT
+          valueFrom:
+            secretKeyRef:
+              name: forgeledger-git-token
+              key: token
         securityContext:
           readOnlyRootFilesystem: true
           allowPrivilegeEscalation: false

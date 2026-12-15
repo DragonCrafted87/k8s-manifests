@@ -1,0 +1,174 @@
+# Repositories stay on roost-drake's disk. The research rule is that
+# hosted Git storage is not NFS. The backup CronJob reads this same
+# host path. UID 1000 is the image's git user, for both HTTP and the
+# SSH command.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  namespace: forgeledger
+  name: fl-git
+  labels:
+    app: fl-git
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      role: fl-git
+  template:
+    metadata:
+      labels:
+        role: fl-git
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      nodeSelector:
+        kubernetes.io/hostname: roost-drake
+      securityContext:
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+      - name: env-file
+        # yamllint disable-line rule:line-length
+        image: pulp.stealthdragonland.net/forgeledger-git@sha256:9a9e177dc563853d49e25d46af03a485b3608eb267bc2e30f820006ae312787a
+        imagePullPolicy: IfNotPresent
+        command: [/bin/sh, /prepare/prepare.sh]
+        env:
+        - name: FL_URL
+          value: http://forgeledger.forgeledger.svc.cluster.local:8081
+        - name: FL_SERVICE_TOKEN_GIT
+          valueFrom:
+            secretKeyRef:
+              name: forgeledger-git-token
+              key: token
+        securityContext:
+          runAsUser: 0
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: [ALL]
+            add: [CHOWN, FOWNER]
+        volumeMounts:
+        - name: env
+          mountPath: /etc/fl-git
+        - name: repos
+          mountPath: /repos
+        - name: ssh-host-src
+          mountPath: /etc/ssh/keys-src
+          readOnly: true
+        - name: ssh-keys
+          mountPath: /etc/ssh/keys
+        - name: prepare
+          mountPath: /prepare
+          readOnly: true
+      containers:
+      - name: fl-git
+        # yamllint disable-line rule:line-length
+        image: pulp.stealthdragonland.net/forgeledger-git@sha256:9a9e177dc563853d49e25d46af03a485b3608eb267bc2e30f820006ae312787a
+        imagePullPolicy: IfNotPresent
+        args: [serve]
+        ports:
+        - name: http
+          containerPort: 8090
+          protocol: TCP
+        env:
+        - name: FL_URL
+          value: http://forgeledger.forgeledger.svc.cluster.local:8081
+        - name: FL_SERVICE_TOKEN_GIT
+          valueFrom:
+            secretKeyRef:
+              name: forgeledger-git-token
+              key: token
+        - name: FL_GIT_DATA_DIR
+          value: /repos
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 1000
+          runAsGroup: 1000
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: [ALL]
+        readinessProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          periodSeconds: 10
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          periodSeconds: 30
+          failureThreshold: 3
+        resources:
+          requests:
+            cpu: 20m
+            memory: 32Mi
+          limits:
+            memory: 256Mi
+        volumeMounts:
+        - name: repos
+          mountPath: /repos
+        - name: tmp
+          mountPath: /tmp
+      - name: sshd
+        # yamllint disable-line rule:line-length
+        image: pulp.stealthdragonland.net/forgeledger-git@sha256:9a9e177dc563853d49e25d46af03a485b3608eb267bc2e30f820006ae312787a
+        imagePullPolicy: IfNotPresent
+        command: [/usr/sbin/sshd, -D, -e, -f, /etc/ssh/sshd_config]
+        ports:
+        - name: ssh
+          containerPort: 2222
+          protocol: TCP
+        securityContext:
+          runAsUser: 0
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: [ALL]
+            add: [SETUID, SETGID, CHOWN, DAC_OVERRIDE, FOWNER]
+        resources:
+          requests:
+            cpu: 10m
+            memory: 16Mi
+          limits:
+            memory: 128Mi
+        volumeMounts:
+        - name: repos
+          mountPath: /repos
+        - name: sshd-config
+          mountPath: /etc/ssh/sshd_config
+          subPath: sshd_config
+          readOnly: true
+        - name: ssh-keys
+          mountPath: /etc/ssh/keys
+          readOnly: true
+        - name: env
+          mountPath: /etc/fl-git
+          readOnly: true
+        - name: tmp
+          mountPath: /tmp
+      volumes:
+      - name: repos
+        hostPath:
+          path: /srv/local/forgeledger-git
+          type: DirectoryOrCreate
+      - name: env
+        emptyDir: {}
+      - name: tmp
+        emptyDir: {}
+      - name: sshd-config
+        configMap:
+          name: fl-git-sshd
+      - name: prepare
+        configMap:
+          name: fl-git-sshd
+          defaultMode: 0555
+          items:
+          - key: prepare.sh
+            path: prepare.sh
+      - name: ssh-host-src
+        secret:
+          secretName: forgeledger-git-ssh-host
+          defaultMode: 0400
+      - name: ssh-keys
+        emptyDir: {}
