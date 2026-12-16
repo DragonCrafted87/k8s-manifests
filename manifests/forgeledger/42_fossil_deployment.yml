@@ -66,6 +66,8 @@ spec:
               key: token
         - name: FL_FOSSIL_DATA_DIR
           value: /repos
+        - name: HOME
+          value: /tmp
         securityContext:
           runAsNonRoot: true
           runAsUser: 1000
