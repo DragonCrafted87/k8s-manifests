@@ -1,0 +1,66 @@
+# Live Fossil files are SQLite on an emptyDir. These scripts restore
+# them from the hoard-drake replica and keep replicating new files.
+# yamllint disable rule:indentation
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  namespace: forgeledger
+  name: fl-fossil-litestream
+data:
+  restore.sh: |
+    #!/bin/sh
+    set -eu
+    repos=/repos
+    replica=/replica/dbs
+    mkdir -p "$repos"
+    if [ ! -d "$replica" ]; then
+      exit 0
+    fi
+    find "$replica" -mindepth 2 -maxdepth 2 -type d | while read -r dir; do
+      proj=$(basename "$(dirname "$dir")")
+      name=$(basename "$dir")
+      dest="$repos/$proj/${name}.fossil"
+      if [ -s "$dest" ]; then
+        continue
+      fi
+      mkdir -p "$repos/$proj"
+      cat > /tmp/restore.yml <<EOF
+    dbs:
+      - path: $dest
+        replica:
+          type: file
+          path: $dir
+    EOF
+      litestream restore -config /tmp/restore.yml -if-replica-exists -o "$dest" "$dest" || true
+    done
+  replicate.sh: |
+    #!/bin/sh
+    set -eu
+    repos=/repos
+    replica=/replica/dbs
+    mkdir -p "$repos" "$replica"
+    pid=""
+    trap 'if [ -n "$pid" ]; then kill "$pid" 2>/dev/null || true; fi; exit 0' TERM INT
+    while true; do
+      {
+        echo "dbs:"
+        find "$repos" -type f -name '*.fossil' | sort | while read -r f; do
+          rel=${f#/repos/}
+          rel=${rel%.fossil}
+          printf '  - path: %s\n    replica:\n      type: file\n      path: %s/%s\n' "$f" "$replica" "$rel"
+        done
+      } > /tmp/litestream.yml
+      if grep -q 'path:' /tmp/litestream.yml; then
+        if [ ! -f /tmp/litestream.prev ] || ! cmp -s /tmp/litestream.yml /tmp/litestream.prev; then
+          if [ -n "$pid" ]; then
+            kill "$pid" 2>/dev/null || true
+            wait "$pid" 2>/dev/null || true
+          fi
+          cp /tmp/litestream.yml /tmp/litestream.prev
+          litestream replicate -config /tmp/litestream.yml &
+          pid=$!
+        fi
+      fi
+      sleep 10 &
+      wait $! || true
+    done

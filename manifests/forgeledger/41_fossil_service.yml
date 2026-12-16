@@ -1,0 +1,16 @@
+# Fossil over HTTP. Caddy sends /fossil/ here. The port stays inside
+# the cluster.
+apiVersion: v1
+kind: Service
+metadata:
+  namespace: forgeledger
+  name: fl-fossil
+spec:
+  type: ClusterIP
+  selector:
+    role: fl-fossil
+  ports:
+  - name: http
+    port: 8091
+    targetPort: http
+    protocol: TCP

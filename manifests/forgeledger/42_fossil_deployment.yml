@@ -1,0 +1,140 @@
+# Repository files are SQLite on an emptyDir. Litestream replicates
+# each one to hoard-drake NFS. The pod is not pinned to a node.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  namespace: forgeledger
+  name: fl-fossil
+  labels:
+    app: fl-fossil
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      role: fl-fossil
+  template:
+    metadata:
+      labels:
+        role: fl-fossil
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      nodeSelector:
+        kubernetes.io/arch: amd64
+      securityContext:
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+      - name: restore
+        # yamllint disable-line rule:line-length
+        image: pulp.stealthdragonland.net/docker.io/litestream/litestream@sha256:dff47ab648faddd4b6385e9eeebc1649edd84fb020c576e8b9311cf1dc4a0155
+        imagePullPolicy: IfNotPresent
+        command: [/bin/sh, /scripts/restore.sh]
+        securityContext:
+          runAsUser: 0
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: [ALL]
+        volumeMounts:
+        - name: repos
+          mountPath: /repos
+        - name: replica
+          mountPath: /replica
+        - name: scripts
+          mountPath: /scripts
+          readOnly: true
+      containers:
+      - name: fl-fossil
+        # yamllint disable-line rule:line-length
+        image: pulp.stealthdragonland.net/forgeledger-fossil@sha256:5660393856619439a99638b23b6b9b0d587f6c067cd9f53660edd3dee949ba33
+        imagePullPolicy: IfNotPresent
+        args: [serve]
+        ports:
+        - name: http
+          containerPort: 8091
+          protocol: TCP
+        env:
+        - name: FL_URL
+          value: http://forgeledger.forgeledger.svc.cluster.local:8081
+        - name: FL_SERVICE_TOKEN_FOSSIL
+          valueFrom:
+            secretKeyRef:
+              name: forgeledger-fossil-token
+              key: token
+        - name: FL_FOSSIL_DATA_DIR
+          value: /repos
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 1000
+          runAsGroup: 1000
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: [ALL]
+        readinessProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          periodSeconds: 10
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          periodSeconds: 30
+          failureThreshold: 3
+        resources:
+          requests:
+            cpu: 20m
+            memory: 32Mi
+          limits:
+            memory: 256Mi
+        volumeMounts:
+        - name: repos
+          mountPath: /repos
+        - name: tmp
+          mountPath: /tmp
+      - name: litestream
+        # yamllint disable-line rule:line-length
+        image: pulp.stealthdragonland.net/docker.io/litestream/litestream@sha256:dff47ab648faddd4b6385e9eeebc1649edd84fb020c576e8b9311cf1dc4a0155
+        imagePullPolicy: IfNotPresent
+        command: [/bin/sh, /scripts/replicate.sh]
+        env:
+        - name: HOME
+          value: /tmp
+        securityContext:
+          runAsUser: 0
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: [ALL]
+        resources:
+          requests:
+            cpu: 10m
+            memory: 32Mi
+          limits:
+            memory: 128Mi
+        volumeMounts:
+        - name: repos
+          mountPath: /repos
+        - name: replica
+          mountPath: /replica
+        - name: scripts
+          mountPath: /scripts
+          readOnly: true
+        - name: tmp
+          mountPath: /tmp
+      volumes:
+      - name: repos
+        emptyDir: {}
+      - name: tmp
+        emptyDir: {}
+      - name: replica
+        nfs:
+          server: hoard-drake.stealthdragonland.net
+          path: /srv/data/forgeledger/fossil-replica
+      - name: scripts
+        configMap:
+          name: fl-fossil-litestream
+          defaultMode: 0555
