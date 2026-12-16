@@ -149,6 +149,13 @@ data:
           header_up X-Real-IP {remote_host}
         }
       }
+      handle /fossil/* {
+        reverse_proxy http://fl-fossil.forgeledger.svc.cluster.local:8091 {
+          header_up Host {host}
+          header_up X-Forwarded-Proto https
+          header_up X-Real-IP {remote_host}
+        }
+      }
       handle {
         reverse_proxy http://forgeledger.forgeledger.svc.cluster.local:8080 {
           header_up Host {host}
