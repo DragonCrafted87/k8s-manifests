@@ -67,7 +67,7 @@ spec:
       containers:
       - name: forgeledger
         # yamllint disable-line rule:line-length
-        image: pulp.stealthdragonland.net/forgeledger@sha256:298f52a0d41935dab8e7e005578564aa4353af9f735ac02fc527965963bd276b
+        image: pulp.stealthdragonland.net/forgeledger@sha256:a4f790101cd3adb474a791964ba27b1b8cee2aa275811bdc1532cd25b69958ea
         imagePullPolicy: IfNotPresent
         ports:
         - name: http
