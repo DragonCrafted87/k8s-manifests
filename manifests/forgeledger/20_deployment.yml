@@ -108,6 +108,23 @@ spec:
             secretKeyRef:
               name: forgeledger-fossil-token
               key: token
+        # Seals the inbound mailbox password. Secret is created out of band.
+        - name: FL_CONNECTED_TOKEN_KEY
+          valueFrom:
+            secretKeyRef:
+              name: forgeledger-connected-token
+              key: key
+        # Submission URL and From line. The password stays in the Secret.
+        - name: FL_SMTP_URL
+          valueFrom:
+            secretKeyRef:
+              name: fl-mail-smtp
+              key: url
+        - name: FL_MAIL_FROM
+          valueFrom:
+            secretKeyRef:
+              name: fl-mail-smtp
+              key: from
         securityContext:
           readOnlyRootFilesystem: true
           allowPrivilegeEscalation: false

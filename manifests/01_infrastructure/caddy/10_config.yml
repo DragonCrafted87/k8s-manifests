@@ -167,6 +167,11 @@ data:
     # Authentik is plain HTTP. Caddy owns the certificate.
     # X-Forwarded-Proto stays https so the issuer authentik puts
     # on an ID token is https. LAN and the vpn-relay both reach it.
+    # Present so Caddy can obtain a certificate for the mail host.
+    # SMTP itself is not proxied here. The name stays grey-clouded.
+    mail.forgeledger.dragoncrafted87.dev {
+      respond "mail" 200
+    }
     auth.stealthdragonland.net {
       reverse_proxy http://authentik.infrastructure.svc.cluster.local:9000 {
         header_up Host {host}
