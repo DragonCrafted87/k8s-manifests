@@ -67,7 +67,7 @@ spec:
       containers:
       - name: forgeledger
         # yamllint disable-line rule:line-length
-        image: pulp.stealthdragonland.net/forgeledger@sha256:5d00748f78cdf375b3b307319fdc242868fa3ec647b2555f15cdd8db11da0ac0
+        image: pulp.stealthdragonland.net/forgeledger@sha256:e321b7ecccb3dcb3ac951602a8d243eece7a856d8de810c322038e9e8fe777b5
         imagePullPolicy: IfNotPresent
         ports:
         - name: http
@@ -100,6 +100,11 @@ spec:
           valueFrom:
             secretKeyRef:
               name: forgeledger-git-token
+              key: token
+        - name: FL_SERVICE_TOKEN_ORCH
+          valueFrom:
+            secretKeyRef:
+              name: forgeledger-orch
               key: token
         - name: FL_FOSSIL_SERVICE_URL
           value: http://fl-fossil.forgeledger.svc.cluster.local:8091

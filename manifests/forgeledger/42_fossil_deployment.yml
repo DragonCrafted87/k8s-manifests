@@ -53,7 +53,7 @@ spec:
       containers:
       - name: fl-fossil
         # yamllint disable-line rule:line-length
-        image: pulp.stealthdragonland.net/forgeledger-fossil@sha256:436fee37189cbc69eef6c2cfa5973df1bd70fd565b1b151e6b0cede23db56248
+        image: pulp.stealthdragonland.net/forgeledger-fossil@sha256:8c4135cda91dd616499b609ffa58a0036525c2c502041c980b224e3ea3fc2a1f
         imagePullPolicy: IfNotPresent
         args: [serve]
         ports:
