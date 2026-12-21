@@ -25,6 +25,12 @@ spec:
       - name: caddy
         image: caddy:2.7.6-alpine
         imagePullPolicy: IfNotPresent
+        # Cert files are mode 0600. This uid matches the mail server, so a
+        # renewal stays readable through the read-only NFS mount.
+        securityContext:
+          runAsUser: 1000
+          runAsGroup: 1000
+          runAsNonRoot: true
         env:
         - name: TZ
           value: America/Chicago
