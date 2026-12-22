@@ -33,7 +33,7 @@ spec:
       enableServiceLinks: false
       initContainers:
       - name: migrate
-        image: pulp/pulp:3.118.5
+        image: pulp/pulp:3.118.12
         imagePullPolicy: IfNotPresent
         command: [bash, -c]
         args:
@@ -68,7 +68,7 @@ spec:
         - name: storage
           mountPath: /var/lib/pulp
       - name: admin-password
-        image: pulp/pulp:3.118.5
+        image: pulp/pulp:3.118.12
         imagePullPolicy: IfNotPresent
         command: [/usr/bin/set_init_password.sh]
         env:
@@ -107,7 +107,7 @@ spec:
           mountPath: /var/lib/pulp
       containers:
       - name: pulp-api
-        image: pulp/pulp:3.118.5
+        image: pulp/pulp:3.118.12
         imagePullPolicy: IfNotPresent
         command: [pulp-api]
         env:
@@ -154,7 +154,7 @@ spec:
         - name: containers
           mountPath: /var/lib/containers
       - name: pulp-content
-        image: pulp/pulp:3.118.5
+        image: pulp/pulp:3.118.12
         imagePullPolicy: IfNotPresent
         command: [pulp-content]
         env:
@@ -202,7 +202,7 @@ spec:
         - name: containers
           mountPath: /var/lib/containers
       - name: pulp-worker
-        image: pulp/pulp:3.118.5
+        image: pulp/pulp:3.118.12
         imagePullPolicy: IfNotPresent
         command: [pulp-worker]
         env:

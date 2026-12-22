@@ -79,9 +79,9 @@ spec:
         - name: tmp
           mountPath: /tmp
       - name: restore-db
-        # litestream/litestream:0.5.17
+        # litestream/litestream:0.5.21
         # yamllint disable-line rule:line-length
-        image: pulp.stealthdragonland.net/docker.io/litestream/litestream@sha256:dff47ab648faddd4b6385e9eeebc1649edd84fb020c576e8b9311cf1dc4a0155
+        image: pulp.stealthdragonland.net/docker.io/litestream/litestream@sha256:4686d16068517203bb4646eb129d49fce88a5ff362dc9b304ff1ca23623a8f9d
         imagePullPolicy: IfNotPresent
         command: [/bin/sh, /restore/restore.sh]
         env:
@@ -161,9 +161,9 @@ spec:
         - name: db
           mountPath: /db
       - name: litestream
-        # litestream/litestream:0.5.17
+        # litestream/litestream:0.5.21
         # yamllint disable-line rule:line-length
-        image: pulp.stealthdragonland.net/docker.io/litestream/litestream@sha256:dff47ab648faddd4b6385e9eeebc1649edd84fb020c576e8b9311cf1dc4a0155
+        image: pulp.stealthdragonland.net/docker.io/litestream/litestream@sha256:4686d16068517203bb4646eb129d49fce88a5ff362dc9b304ff1ca23623a8f9d
         imagePullPolicy: IfNotPresent
         args: [replicate, -config, /restore/litestream.yml]
         volumeMounts:

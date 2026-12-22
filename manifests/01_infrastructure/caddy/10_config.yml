@@ -45,12 +45,6 @@ data:
     time.stealthdragonland.net {
       reverse_proxy 192.168.8.50:80
     }
-    kitchen.stealthdragonland.net {
-      reverse_proxy 192.168.8.51:80
-    }
-    tasks.stealthdragonland.net {
-      reverse_proxy 192.168.8.52:80
-    }
     # MemPalace speaks plain HTTP. Caddy terminates TLS.
     # The bearer token is the access check.
     mempalace-snikt.stealthdragonland.net {
@@ -119,19 +113,6 @@ data:
       @lan remote_ip 192.168.0.0/16 10.42.0.0/16
       handle @lan {
         reverse_proxy hermes.agents.svc.cluster.local:8642
-      }
-      handle {
-        respond "Forbidden" 403
-      }
-    }
-    opencode.stealthdragonland.net {
-      @relay remote_ip 192.168.0.1/32
-      handle @relay {
-        respond "Forbidden" 403
-      }
-      @lan remote_ip 192.168.0.0/16 10.42.0.0/16
-      handle @lan {
-        reverse_proxy opencode.agents.svc.cluster.local:4096
       }
       handle {
         respond "Forbidden" 403

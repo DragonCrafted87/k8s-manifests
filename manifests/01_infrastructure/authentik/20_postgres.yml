@@ -9,6 +9,8 @@ metadata:
     app: authentik-postgres
 spec:
   replicas: 1
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       role: authentik-postgres
@@ -23,9 +25,9 @@ spec:
         runAsUser: 999
       containers:
       - name: postgres
-        # docker.io/library/postgres:16.15
+        # docker.io/library/postgres:16.16
         # yamllint disable-line rule:line-length
-        image: docker.io/library/postgres@sha256:43f9275df91e012c3da3d86bea5d7bb5e67a473296cc906c5f9e80b8176b1a37
+        image: docker.io/library/postgres@sha256:73e58c1416f6a41db12def341b6ae0b2da6f279e7a8474c866ea7f81c5634986
         imagePullPolicy: IfNotPresent
         env:
         - name: POSTGRES_USER
