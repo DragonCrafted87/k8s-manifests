@@ -1,11 +1,11 @@
 #!/bin/sh
-# Prove the forgeledger init script against Litestream 0.5.17.
+# Prove the forgeledger init script against Litestream 0.5.21.
 # The script and the config are the ConfigMap literals, not a second copy.
 # The pod runs as uid 65534, and the server keeps the database in WAL.
 set -eu
 
 cd "$(dirname "$0")"
-image=litestream/litestream:0.5.17
+image=litestream/litestream:0.5.21
 
 if ! command -v docker >/dev/null 2>&1; then
     echo "docker is required" >&2

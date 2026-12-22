@@ -1,10 +1,10 @@
 #!/bin/sh
-# Prove the MemPalace init script against Litestream 0.5.17.
+# Prove the MemPalace init script against Litestream 0.5.21.
 # The script and the config are the ConfigMap literals, not a second copy.
 set -eu
 
 cd "$(dirname "$0")"
-image=litestream/litestream:0.5.17
+image=litestream/litestream:0.5.21
 
 if ! command -v docker >/dev/null 2>&1; then
     echo "docker is required" >&2

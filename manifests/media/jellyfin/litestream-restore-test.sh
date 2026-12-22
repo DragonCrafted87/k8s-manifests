@@ -1,11 +1,11 @@
 #!/bin/sh
-# Prove the Jellyfin init script against Litestream 0.5.17.
+# Prove the Jellyfin init script against Litestream 0.5.21.
 # The script and the config are the ConfigMap literals, not a second copy.
 # jellyfin.db and library.db are both restored. The bak copy is not.
 set -eu
 
 cd "$(dirname "$0")"
-image=litestream/litestream:0.5.17
+image=litestream/litestream:0.5.21
 
 if ! command -v docker >/dev/null 2>&1; then
     echo "docker is required" >&2

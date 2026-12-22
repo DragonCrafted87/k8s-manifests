@@ -7,6 +7,8 @@ metadata:
     app: pulp-postgres
 spec:
   replicas: 1
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       role: pulp-postgres
@@ -20,7 +22,7 @@ spec:
         runAsUser: 999
       containers:
       - name: postgres
-        image: postgres:16.15
+        image: postgres:16.16
         imagePullPolicy: IfNotPresent
         env:
         - name: TZ

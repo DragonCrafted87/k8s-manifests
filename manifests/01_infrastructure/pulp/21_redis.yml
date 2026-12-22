@@ -1,3 +1,14 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  namespace: infrastructure
+  name: pulp-redis
+data:
+  redis.conf: |
+    appendonly yes
+    dir /data
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -7,6 +18,8 @@ metadata:
     app: pulp-redis
 spec:
   replicas: 1
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       role: pulp-redis
@@ -20,9 +33,10 @@ spec:
         runAsUser: 999
       containers:
       - name: redis
-        image: redis:7.4.11
+        image: redis:7.4.12
         imagePullPolicy: IfNotPresent
-        args: [--appendonly=yes]
+        args:
+        - /etc/redis/redis.conf
         env:
         - name: TZ
           value: America/Chicago
@@ -45,8 +59,13 @@ spec:
         volumeMounts:
         - name: data
           mountPath: /data
+        - name: config
+          mountPath: /etc/redis
       volumes:
       - name: data
         nfs:
           server: hoard-drake.stealthdragonland.net
           path: /srv/data/pulp/redis
+      - name: config
+        configMap:
+          name: pulp-redis

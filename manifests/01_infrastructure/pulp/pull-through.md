@@ -37,7 +37,7 @@ Here the host is `pulp.stealthdragonland.net` and the base path is
 
 ```text
 pulp.stealthdragonland.net/docker.io/library/mysql@sha256:2068651a18ac6048578647ea57b940ca2daed3f504ebe7fba6a93beeb39aaa1f
-pulp.stealthdragonland.net/docker.io/tuleap/tuleap-community-edition@sha256:cf76fdd71b720a202d94b1053ed4069a1c8fec14bf93c143ede2820c3cd67b51
+pulp.stealthdragonland.net/docker.io/litestream/litestream@sha256:4686d16068517203bb4646eb129d49fce88a5ff362dc9b304ff1ca23623a8f9d
 pulp.stealthdragonland.net/ghcr.io/<owner>/<name>:<tag>
 ```
 
@@ -59,8 +59,8 @@ After the Job succeeds, from a machine that resolves
 `pulp.stealthdragonland.net`:
 
 ```sh
-docker pull pulp.stealthdragonland.net/docker.io/tuleap/tuleap-community-edition@sha256:cf76fdd71b720a202d94b1053ed4069a1c8fec14bf93c143ede2820c3cd67b51
+docker pull pulp.stealthdragonland.net/docker.io/litestream/litestream@sha256:4686d16068517203bb4646eb129d49fce88a5ff362dc9b304ff1ca23623a8f9d
 ```
 
-The pull must report that digest. The same digest is what Docker Hub
-publishes for `tuleap/tuleap-community-edition:latest`.
+The pull must report that digest. The same digest is the linux/amd64
+manifest Docker Hub publishes for `litestream/litestream:0.5.21`.
