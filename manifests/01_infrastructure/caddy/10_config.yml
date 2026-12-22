@@ -88,36 +88,6 @@ data:
         }
       }
     }
-    # Agents are ClusterIP only. 192.168.0.1 is mist-dragon, the source
-    # of vpn-relay, so a public request is refused. The rest of the
-    # house LAN is allowed. 10.42.0.0/16 is the pod network: a node that
-    # opens the Caddy VIP is rewritten to its flannel address.
-    hermes.stealthdragonland.net {
-      @relay remote_ip 192.168.0.1/32
-      handle @relay {
-        respond "Forbidden" 403
-      }
-      @lan remote_ip 192.168.0.0/16 10.42.0.0/16
-      handle @lan {
-        reverse_proxy hermes.agents.svc.cluster.local:9119
-      }
-      handle {
-        respond "Forbidden" 403
-      }
-    }
-    hermes-api.stealthdragonland.net {
-      @relay remote_ip 192.168.0.1/32
-      handle @relay {
-        respond "Forbidden" 403
-      }
-      @lan remote_ip 192.168.0.0/16 10.42.0.0/16
-      handle @lan {
-        reverse_proxy hermes.agents.svc.cluster.local:8642
-      }
-      handle {
-        respond "Forbidden" 403
-      }
-    }
     # Forgeledger speaks plain HTTP. Caddy owns the certificate.
     # The session cookie is Secure, so the name stays HTTPS.
     # LAN clients use 192.168.8.11. Public clients arrive from

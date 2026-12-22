@@ -9,7 +9,7 @@ This repository uses Kobold Codex. Skills live in `.agents/skills/`.
 ## SQLite apps
 
 An app that keeps its data in SQLite follows the Litestream pattern
-used by Forgeledger, Jellyfin, Hermes, and MemPalace. The live
+used by Forgeledger, Jellyfin, and MemPalace. The live
 database sits on an emptyDir, a Litestream sidecar replicates it to
 NFS, and a backup CronJob runs beside it. Copy those manifests
 before writing new ones.
