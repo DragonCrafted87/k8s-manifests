@@ -13,6 +13,15 @@ metadata:
   namespace: forgeledger-runners
   name: fl-orchestrator
 ---
+# CI and runner-image build pods. No API token. The registry login is
+# Secret forgeledger-ci-build, created on the cluster and not stored here.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  namespace: forgeledger-runners
+  name: fl-ci-runner
+automountServiceAccountToken: false
+---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
@@ -110,6 +119,13 @@ spec:
             secretKeyRef:
               name: forgeledger-orch
               key: login-key
+        # Writes the registry login, then runs rootless BuildKit. The
+        # value contains that login, so it stays in the Secret.
+        - name: FL_CI_BUILD_COMMAND
+          valueFrom:
+            secretKeyRef:
+              name: forgeledger-ci-build
+              key: command
         securityContext:
           runAsNonRoot: true
           runAsUser: 65534

@@ -67,7 +67,7 @@ spec:
       containers:
       - name: forgeledger
         # yamllint disable-line rule:line-length
-        image: pulp.stealthdragonland.net/forgeledger@sha256:e321b7ecccb3dcb3ac951602a8d243eece7a856d8de810c322038e9e8fe777b5
+        image: pulp.stealthdragonland.net/forgeledger@sha256:1ebfd4c0909ede71c6e62400bfa5217c303e6e9adbd4e51dc8a3ffa166f2c067
         imagePullPolicy: IfNotPresent
         ports:
         - name: http
@@ -130,6 +130,13 @@ spec:
             secretKeyRef:
               name: fl-mail-smtp
               key: from
+        # Runner images are pushed under this prefix. It must not be the
+        # forgeledger repository itself; that repository rejects a nested push.
+        - name: FL_CI_IMAGE_REGISTRY
+          value: pulp.stealthdragonland.net/ci-images
+        - name: FL_CI_BUILDER_IMAGE
+          # yamllint disable-line rule:line-length
+          value: pulp.stealthdragonland.net/forgeledger-buildkit@sha256:fe41b4326b75c80f089a636ed3e1d8b3a59989e6d46c9ad4581e4443ed40feb8
         securityContext:
           readOnlyRootFilesystem: true
           allowPrivilegeEscalation: false
