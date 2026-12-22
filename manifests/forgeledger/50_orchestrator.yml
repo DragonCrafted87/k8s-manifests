@@ -100,7 +100,7 @@ spec:
       containers:
       - name: fl-orchestrator
         # yamllint disable-line rule:line-length
-        image: pulp.stealthdragonland.net/forgeledger-orchestrator@sha256:2324e9d2bb2358bb9cc89bc05c120b390fea1e4c81c5fb95416b52163b8ec070
+        image: pulp.stealthdragonland.net/forgeledger-orchestrator@sha256:d1578819cae09db2895000238b563e7014a76989ae315da90d5b8c08f88b793b
         imagePullPolicy: IfNotPresent
         env:
         - name: FL_URL
