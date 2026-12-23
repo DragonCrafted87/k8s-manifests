@@ -59,7 +59,7 @@ spec:
     spec:
       initContainers:
       - name: fetch
-        image: caddy:2.7.6-alpine
+        image: caddy:2.11.9-alpine
         imagePullPolicy: IfNotPresent
         command: [sh, -c]
         args:
@@ -72,7 +72,7 @@ spec:
           mountPath: /srv/pulp-ui
       containers:
       - name: pulp-ui
-        image: caddy:2.7.6-alpine
+        image: caddy:2.11.9-alpine
         imagePullPolicy: IfNotPresent
         env:
         - name: TZ

@@ -23,7 +23,7 @@ spec:
       restartPolicy: Always
       containers:
       - name: caddy
-        image: caddy:2.7.6-alpine
+        image: caddy:2.11.9-alpine
         imagePullPolicy: IfNotPresent
         # Cert files are mode 0600. This uid matches the mail server, so a
         # renewal stays readable through the read-only NFS mount.
