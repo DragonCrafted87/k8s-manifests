@@ -1,11 +1,11 @@
 # Authentik issuer slash
 
-- Finding: Authentik 2026.8.5's per-provider issuer for Forgeledger is
+- Finding: Authentik 2026.11.1's per-provider issuer for Forgeledger is
   `https://auth.stealthdragonland.net/application/o/forgeledger/`,
   trailing slash included, and that is the discovery `issuer`.
   Forgeledger cbf9c5d strips trailing slashes from `FL_OIDC_ISSUER`
   and then compares that trimmed value to the ID token `iss`.
-- Evidence: A discovery GET on 2026-11-12 returned that issuer.
+- Evidence: A discovery GET on 2026-12-22 returned that issuer.
   `git grep` of cbf9c5d `crates/fl-api/src/sso.rs` shows
   `trim_end_matches('/')` at line 113, and `check_claims` compares
   `iss` to the stored issuer.

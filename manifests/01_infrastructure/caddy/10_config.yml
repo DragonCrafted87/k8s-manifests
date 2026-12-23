@@ -131,7 +131,7 @@ data:
         header_up X-Real-IP {remote_host}
       }
     }
-    # The callback query carries the authorization code. Caddy 2.7.6
+    # The callback query carries the authorization code. Caddy 2.11.9
     # puts request.uri on the error log. The global filter above
     # deletes code, state, and the error parameters. This host has
     # no access log. Unknown paths are 404.
