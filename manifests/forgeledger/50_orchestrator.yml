@@ -1,16 +1,11 @@
 ---
 # The orchestration component claims queued runs and creates run pods in
-# this namespace. Its health check reads the namespace object, which a
-# Role cannot grant, so that one get is a named ClusterRole.
-apiVersion: v1
-kind: Namespace
-metadata:
-  name: forgeledger-runners
----
+# the forgeledger namespace. Its health check reads the namespace object,
+# which a Role cannot grant, so that one get is a named ClusterRole.
 apiVersion: v1
 kind: ServiceAccount
 metadata:
-  namespace: forgeledger-runners
+  namespace: forgeledger
   name: fl-orchestrator
 ---
 # CI and runner-image build pods. No API token. The registry login is
@@ -18,14 +13,14 @@ metadata:
 apiVersion: v1
 kind: ServiceAccount
 metadata:
-  namespace: forgeledger-runners
+  namespace: forgeledger
   name: fl-ci-runner
 automountServiceAccountToken: false
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
-  namespace: forgeledger-runners
+  namespace: forgeledger
   name: fl-orchestrator
 rules:
 - apiGroups: ['']
@@ -38,7 +33,7 @@ rules:
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
-  namespace: forgeledger-runners
+  namespace: forgeledger
   name: fl-orchestrator
 roleRef:
   apiGroup: rbac.authorization.k8s.io
@@ -46,7 +41,7 @@ roleRef:
   name: fl-orchestrator
 subjects:
 - kind: ServiceAccount
-  namespace: forgeledger-runners
+  namespace: forgeledger
   name: fl-orchestrator
 ---
 apiVersion: rbac.authorization.k8s.io/v1
@@ -56,7 +51,7 @@ metadata:
 rules:
 - apiGroups: ['']
   resources: [namespaces]
-  resourceNames: [forgeledger-runners]
+  resourceNames: [forgeledger]
   verbs: [get]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
@@ -69,13 +64,13 @@ roleRef:
   name: fl-orchestrator-namespace
 subjects:
 - kind: ServiceAccount
-  namespace: forgeledger-runners
+  namespace: forgeledger
   name: fl-orchestrator
 ---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  namespace: forgeledger-runners
+  namespace: forgeledger
   name: fl-orchestrator
   labels:
     app: fl-orchestrator
@@ -100,7 +95,7 @@ spec:
       containers:
       - name: fl-orchestrator
         # yamllint disable-line rule:line-length
-        image: pulp.stealthdragonland.net/forgeledger-orchestrator@sha256:eec4d199cbd5cca5445f8c029023de9b70df40b41d0d365c7420d04a971709ff
+        image: pulp.stealthdragonland.net/forgeledger-orchestrator@sha256:01838dde8733bc5f66039df41da04244536f419e8bf3fd7f55c04132f6ccda3a
         imagePullPolicy: IfNotPresent
         env:
         - name: FL_URL
@@ -108,7 +103,7 @@ spec:
         - name: FL_RUN_FORGELEDGER_URL
           value: http://forgeledger.forgeledger.svc.cluster.local:8081
         - name: FL_RUNNER_NAMESPACE
-          value: forgeledger-runners
+          value: forgeledger
         - name: FL_SERVICE_TOKEN_ORCH
           valueFrom:
             secretKeyRef:
