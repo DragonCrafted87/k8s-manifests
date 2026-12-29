@@ -101,7 +101,7 @@ spec:
         - name: FL_URL
           value: http://forgeledger.forgeledger.svc.cluster.local:8081
         - name: FL_RUN_FORGELEDGER_URL
-          value: http://forgeledger.forgeledger.svc.cluster.local:8081
+          value: http://forgeledger.forgeledger.svc.cluster.local:8080
         - name: FL_RUNNER_NAMESPACE
           value: forgeledger
         - name: FL_SERVICE_TOKEN_ORCH
