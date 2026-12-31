@@ -31,7 +31,7 @@ spec:
       initContainers:
       - name: env-file
         # yamllint disable-line rule:line-length
-        image: pulp.stealthdragonland.net/forgeledger-git@sha256:99716c6c739ad461d9f6e08d255c46a207a03a4874e6e0607b9a7dd3a369c54a
+        image: pulp.stealthdragonland.net/forgeledger-git@sha256:35d3bcb9dc1e8dc3926892978ca8d8a5fe6db3f940bebee1c7eeb411f8c43afb
         imagePullPolicy: IfNotPresent
         command: [/bin/sh, /prepare/prepare.sh]
         env:
@@ -64,7 +64,7 @@ spec:
       containers:
       - name: fl-git
         # yamllint disable-line rule:line-length
-        image: pulp.stealthdragonland.net/forgeledger-git@sha256:99716c6c739ad461d9f6e08d255c46a207a03a4874e6e0607b9a7dd3a369c54a
+        image: pulp.stealthdragonland.net/forgeledger-git@sha256:35d3bcb9dc1e8dc3926892978ca8d8a5fe6db3f940bebee1c7eeb411f8c43afb
         imagePullPolicy: IfNotPresent
         args: [serve]
         ports:
@@ -112,7 +112,7 @@ spec:
           mountPath: /tmp
       - name: sshd
         # yamllint disable-line rule:line-length
-        image: pulp.stealthdragonland.net/forgeledger-git@sha256:99716c6c739ad461d9f6e08d255c46a207a03a4874e6e0607b9a7dd3a369c54a
+        image: pulp.stealthdragonland.net/forgeledger-git@sha256:35d3bcb9dc1e8dc3926892978ca8d8a5fe6db3f940bebee1c7eeb411f8c43afb
         imagePullPolicy: IfNotPresent
         command: [/usr/sbin/sshd, -D, -e, -f, /etc/ssh/sshd_config]
         ports:

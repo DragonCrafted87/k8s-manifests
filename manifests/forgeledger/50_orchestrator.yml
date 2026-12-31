@@ -25,7 +25,7 @@ metadata:
 rules:
 - apiGroups: ['']
   resources: [pods, secrets, serviceaccounts]
-  verbs: [get, create, update, delete]
+  verbs: [get, list, create, update, delete]
 - apiGroups: ['']
   resources: [pods/log]
   verbs: [get]
@@ -67,6 +67,31 @@ subjects:
   namespace: forgeledger
   name: fl-orchestrator
 ---
+# CI placement counts pods per node and reads
+# homelab.stealthdragonland.net/ci-max-concurrent. A Role cannot grant
+# node reads, so that get and list is a named ClusterRole.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: fl-orchestrator-nodes
+rules:
+- apiGroups: ['']
+  resources: [nodes]
+  verbs: [get, list]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: fl-orchestrator-nodes
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: fl-orchestrator-nodes
+subjects:
+- kind: ServiceAccount
+  namespace: forgeledger
+  name: fl-orchestrator
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -95,7 +120,7 @@ spec:
       containers:
       - name: fl-orchestrator
         # yamllint disable-line rule:line-length
-        image: pulp.stealthdragonland.net/forgeledger-orchestrator@sha256:2e7c69ba88cc6e34bd7cdcd080237709857b92d13dc8b6a53633814971c676dd
+        image: pulp.stealthdragonland.net/forgeledger-orchestrator@sha256:04e21e4d1bf843c9aa57a95c1ef700baaab5ddb60ed7e6a7b4ffbbc869ac2414
         imagePullPolicy: IfNotPresent
         env:
         - name: FL_URL
@@ -135,3 +160,9 @@ spec:
             memory: 32Mi
           limits:
             memory: 128Mi
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+      volumes:
+      - name: tmp
+        emptyDir: {}
